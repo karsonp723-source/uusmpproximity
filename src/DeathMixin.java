@@ -6,12 +6,20 @@ import dev.proximity.Proximity;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.players.PlayerList;
+import net.minecraft.world.damagesource.DamageSource;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import net.minecraft.world.damagesource.CombatTracker;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Mixin(ServerPlayer.class)
 public class DeathMixin {
+
+    @Inject(method = "die", at = @At("HEAD"))
+    private void proximity$sound(DamageSource source, CallbackInfo ci) {
+        Proximity.playDeathSound((ServerPlayer) (Object) this);
+    }
 
     // Changes the message where it is made, so chat and the death screen both match.
     @WrapOperation(method = "die", at = @At(value = "INVOKE",

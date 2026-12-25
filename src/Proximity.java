@@ -48,18 +48,41 @@ public class Proximity implements ModInitializer {
 
     /** True if this is a leave line about someone who is not near the viewer. */
     public static boolean tooFarForLeave(ServerPlayer viewer, Component message) {
-        String text = message.getString();
+        String text = plain(message.getString());
         if (!text.endsWith(LEFT)) return false;
-        String name = text.substring(0, text.length() - LEFT.length());
+        String name = text.substring(0, text.length() - LEFT.length()).trim();
+        boolean hide = true; // if we can't tell where they were, hide it
+        String found = "nowhere";
         for (ServerPlayer other : viewer.level().getServer().getPlayerList().getPlayers()) {
-            if (other.getDisplayName().getString().equals(name)) {
-                return other.level() != viewer.level() || viewer.distanceToSqr(other) > radius * radius;
+            if (matches(name, other)) {
+                hide = other.level() != viewer.level() || viewer.distanceToSqr(other) > radius * radius;
+                found = "online, " + (int) viewer.distanceTo(other) + " blocks";
+                break;
             }
         }
-        Spot spot = lastDeaths.get(name);
-        if (spot == null) return false;
-        return spot.level() != viewer.level()
-                || viewer.distanceToSqr(spot.x(), spot.y(), spot.z()) > radius * radius;
+        if (found.equals("nowhere")) {
+            for (Map.Entry<String, Spot> death : lastDeaths.entrySet()) {
+                if (!plain(death.getKey()).equals(name)) continue;
+                Spot spot = death.getValue();
+                double sq = viewer.distanceToSqr(spot.x(), spot.y(), spot.z());
+                hide = spot.level() != viewer.level() || sq > radius * radius;
+                found = "death spot, " + (int) Math.sqrt(sq) + " blocks";
+                break;
+            }
+        }
+        System.out.println("[ProximityMessages] leave check: '" + name + "' for "
+                + viewer.getScoreboardName() + " (" + found + ") hidden=" + hide);
+        return hide;
+    }
+
+    private static boolean matches(String name, ServerPlayer player) {
+        return plain(player.getDisplayName().getString()).equals(name)
+                || player.getScoreboardName().equals(name);
+    }
+
+    /** Removes color codes such as the section sign followed by a letter. */
+    private static String plain(String text) {
+        return text.replaceAll("\u00a7.", "").trim();
     }
 
     /** Blanks the name of any invisible player in a death message, and drops the weapon. */

@@ -7,7 +7,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Move new files into place
         run: |
-        cp src/*Mixin.java src/main/java/dev/proximity/mixin/
+          cp src/*Mixin.java src/main/java/dev/proximity/mixin/
           cp src/Proximity.java src/main/java/dev/proximity/
           cp src/proximitymessages.mixins.json src/main/resources/
       - uses: actions/setup-java@v4

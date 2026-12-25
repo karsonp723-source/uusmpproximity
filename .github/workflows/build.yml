@@ -5,6 +5,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Move new files into place
+        run: |
+          cp src/DeathMixin.java src/LeaveFilterMixin.java src/main/java/dev/proximity/mixin/
+          cp src/Proximity.java src/main/java/dev/proximity/
+          cp src/proximitymessages.mixins.json src/main/resources/
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -17,4 +22,3 @@ jobs:
         with:
           name: proximity-messages
           path: build/libs/*.jar
-        
